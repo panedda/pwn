@@ -32,6 +32,7 @@ fn main() {
         biases: create_zero_vector(hidden_1_size),
         pre_activations: create_zero_vector(hidden_1_size),
         activations: create_zero_vector(hidden_1_size),
+        input_cache: create_zero_vector(input_size),
         activation_function: ActivationFunction::ReLU,
     };
 
@@ -43,6 +44,7 @@ fn main() {
         biases: create_zero_vector(hidden_2_size),
         pre_activations: create_zero_vector(hidden_2_size),
         activations: create_zero_vector(hidden_2_size),
+        input_cache: create_zero_vector(hidden_1_size),
         activation_function: ActivationFunction::ReLU,
     };
 
@@ -54,6 +56,7 @@ fn main() {
         biases: create_zero_vector(output_size),
         pre_activations: create_zero_vector(output_size),
         activations: create_zero_vector(output_size),
+        input_cache: create_zero_vector(hidden_2_size),
         activation_function: ActivationFunction::Softmax,
     };
 
@@ -72,13 +75,24 @@ fn main() {
         mlp.layers.last().unwrap().output_size
     );
 
-    // Create a dummy input vector
+    // Create a dummy input and one-hot target vector
     let input = Vector {
         size: input_size,
         data: vec![1.0, 0.5, -0.5, 2.0, -1.0],
     };
+    let target = Vector {
+        size: output_size,
+        data: vec![0.0, 1.0, 0.0, 0.0, 0.0], // one-hot: class 1
+    };
 
     // Perform a forward pass
     let output = mlp.forward(&input);
-    println!("Output after feed-forward: {:?}", output.data);
+    println!("Output after feed-forward:  {:?}", output.data);
+
+    // Perform a training step (forward + backward + weight update)
+    let loss = mlp.train_step(&input, &target);
+    println!("Loss after train_step:      {:.6}", loss);
+
+    let output2 = mlp.forward(&input);
+    println!("Output after backward pass: {:?}", output2.data);
 }
